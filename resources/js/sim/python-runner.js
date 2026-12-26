@@ -206,6 +206,14 @@ export class PythonRunner {
         const machineMod = this.buildMachineModule();
         const timeMod = this.buildTimeModule(activeToken);
 
+        // Simpan referensi closure ke global agar tetap bekerja setelah di-minify Vite
+        // dan tidak hilang saat Sk.importMainWithBody mereset Sk.sysmodules.
+        window.__picosimModules = {
+            machine: machineMod,
+            time: timeMod,
+            utime: timeMod,
+        };
+
         Sk.configure({
             output: (text) => {
                 if (this.runToken !== activeToken) return;
@@ -216,7 +224,13 @@ export class PythonRunner {
             },
             read: (filename) => {
                 if (filename === 'src/lib/machine.js' || filename === './machine.js') {
-                    return `var $builtinmodule = ${machineMod.toString()}`;
+                    return 'var $builtinmodule = window.__picosimModules.machine;';
+                }
+                if (filename === 'src/lib/time.js' || filename === './time.js') {
+                    return 'var $builtinmodule = window.__picosimModules.time;';
+                }
+                if (filename === 'src/lib/utime.js' || filename === './utime.js') {
+                    return 'var $builtinmodule = window.__picosimModules.utime;';
                 }
                 if (Sk.builtinFiles && Sk.builtinFiles.files[filename] !== undefined) {
                     return Sk.builtinFiles.files[filename];
@@ -226,20 +240,6 @@ export class PythonRunner {
             execLimit: null,
             yieldLimit: 100,
         });
-
-        // Daftarkan modul kustom machine, time, dan utime langsung ke Sk.sysmodules / builtin
-        Sk.builtinFiles.files['src/lib/machine.py'] = undefined;
-        Sk.sysmodules = new Sk.builtin.dict([]);
-
-        const makeModuleObj = (builder, name) => {
-            const mod = new Sk.builtin.module();
-            mod.$d = { __name__: new Sk.builtin.str(name), ...builder({}) };
-            return mod;
-        };
-
-        Sk.sysmodules.mp$ass_subscript(new Sk.builtin.str('machine'), makeModuleObj(machineMod, 'machine'));
-        Sk.sysmodules.mp$ass_subscript(new Sk.builtin.str('time'), makeModuleObj(timeMod, 'time'));
-        Sk.sysmodules.mp$ass_subscript(new Sk.builtin.str('utime'), makeModuleObj(timeMod, 'utime'));
 
         try {
             await Sk.misceval.asyncToPromise(() =>
