@@ -131,32 +131,37 @@ export class PythonRunner {
         const Sk = window.Sk;
 
         const asyncSleep = (ms) => {
-            return new Sk.misceval.Suspension(function () {
-                return new Promise((resolve, reject) => {
+            return Sk.misceval.promiseToSuspension(
+                new Promise((resolve, reject) => {
                     if (runner.runToken !== activeToken || !runner.running) {
                         reject(new Error('__PICOSIM_STOPPED__'));
                         return;
                     }
+
+                    let watchdog;
+                    const cleanup = () => {
+                        clearTimeout(timer);
+                        clearInterval(watchdog);
+                    };
+
                     const timer = setTimeout(() => {
+                        cleanup();
                         if (runner.runToken !== activeToken || !runner.running) {
                             reject(new Error('__PICOSIM_STOPPED__'));
                         } else {
-                            resolve();
+                            resolve(Sk.builtin.none.none$);
                         }
                     }, Math.max(0, ms));
 
                     // Cek pembatalan setiap 40 ms agar tombol Stop langsung terasa instan
-                    const watchdog = setInterval(() => {
+                    watchdog = setInterval(() => {
                         if (runner.runToken !== activeToken || !runner.running) {
-                            clearTimeout(timer);
-                            clearInterval(watchdog);
+                            cleanup();
                             reject(new Error('__PICOSIM_STOPPED__'));
                         }
                     }, 40);
-
-                    setTimeout(() => clearInterval(watchdog), Math.max(50, ms + 60));
-                });
-            });
+                })
+            );
         };
 
         return function ($builtinmodule) {
