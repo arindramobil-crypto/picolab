@@ -257,6 +257,11 @@
             </section>
         </main>
 
+        {{-- Footer Identitas Pembuat --}}
+        <footer class="shrink-0 border-t border-slate-800 bg-slate-900/95 px-4 py-1.5 text-center text-[11px] text-slate-400">
+            &copy; {{ date('Y') }} <span class="font-medium text-slate-200">PicoSim Lab</span> &middot; Dibuat oleh <span class="font-semibold text-sky-300">MGMP Informatika Kab. Mojokerto</span>
+        </footer>
+
         {{-- Modal Referensi Cepat Pinout & Kode --}}
         <div
             id="sim-ref-modal"

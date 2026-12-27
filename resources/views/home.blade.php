@@ -6,8 +6,8 @@
         <title>PicoSim Lab — Simulator Raspberry Pi Pico</title>
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="min-h-screen bg-slate-950 text-slate-100 antialiased">
-        <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
+    <body class="flex min-h-screen flex-col bg-slate-950 text-slate-100 antialiased">
+        <div class="mx-auto w-full max-w-5xl flex-1 px-4 py-12 sm:px-6 lg:px-8">
             <header class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <span class="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
@@ -54,5 +54,11 @@
                 </div>
             </section>
         </div>
+
+        <footer class="border-t border-slate-800/80 bg-slate-900/50 py-5 text-center text-xs text-slate-400">
+            <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+                &copy; {{ date('Y') }} <span class="font-medium text-slate-200">PicoSim Lab</span> &middot; Dibuat oleh <span class="font-semibold text-sky-300">MGMP Informatika Kab. Mojokerto</span>
+            </div>
+        </footer>
     </body>
 </html>
